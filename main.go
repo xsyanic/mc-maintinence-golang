@@ -126,7 +126,7 @@ func handle(conn net.Conn, cfg *config) error {
 		return handleLegacy(conn, br, cfg)
 	}
 
-	// Handshake
+	// Handshake stuff
 	id, r, err := readPacket(br)
 	if err != nil {
 		return err
@@ -215,10 +215,10 @@ func handleLogin(conn net.Conn, br *bufio.Reader, cfg *config, host string, port
 	msg, _ := json.Marshal(map[string]string{"text": cfg.kick})
 	var buf bytes.Buffer
 	writeString(&buf, string(msg))
-	return writePacket(conn, 0x00, buf.Bytes()) // login-state Disconnect
+	return writePacket(conn, 0x00, buf.Bytes()) // login-state disconnect
 }
 
-// Legacy server list ping (Beta 1.8 – 1.6).
+// Legacy server list ping (Beta 1.8 – 1.6)
 func handleLegacy(conn net.Conn, br *bufio.Reader, cfg *config) error {
 	br.ReadByte() // 0xFE
 	modern := false
@@ -245,7 +245,7 @@ func handleLegacy(conn net.Conn, br *bufio.Reader, cfg *config) error {
 	return err
 }
 
-// ---- protocol helpers ----
+// --- protocol helpers from here ---
 
 func readVarInt(r io.ByteReader) (int32, error) {
 	var result uint32
@@ -291,7 +291,6 @@ func writeString(w *bytes.Buffer, s string) {
 	w.WriteString(s)
 }
 
-// readPacket reads one uncompressed packet and returns its ID and a reader over the body.
 func readPacket(br *bufio.Reader) (int32, *bytes.Reader, error) {
 	length, err := readVarInt(br)
 	if err != nil {
